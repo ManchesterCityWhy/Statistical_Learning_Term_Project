@@ -1,0 +1,26 @@
+{
+  "split": "reused runs/expanded_seed42/indices.npz",
+  "seed": 42,
+  "weights": {
+    "bulk+deconv": {
+      "bulk": -0.48746228114150114,
+      "deconv": 0.8893891073156566
+    },
+    "bulk+internal": {
+      "bulk": 0.7428776990700448,
+      "internal": -0.08558946932627108
+    },
+    "bulk+deconv+internal": {
+      "bulk": -0.4378744808794177,
+      "deconv": 0.9163851658858138,
+      "internal": -0.22917697542101625
+    },
+    "all4": {
+      "bulk": -0.42130332056633446,
+      "deconv": 0.7565298237048842,
+      "internal": -0.1541553979863769,
+      "level": -0.08792075386691584
+    }
+  },
+  "note": "weights fitted on development genes only; confirmation is held out"
+}
