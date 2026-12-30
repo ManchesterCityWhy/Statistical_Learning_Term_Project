@@ -7,7 +7,7 @@
 | 1 | 复制基线、均值平移、PCA、保零外推、bulk 趋势和单细胞迁移 | [评分与清单](archive/2026-11-24/README.md) · [复现命令](#第一轮2026-11-24) |
 | 2 | bulk 趋势及带岭惩罚的非负最小二乘反卷积 | [说明与评分表](round2_seed42/README.md) · [第一次正式提交 h1 清单](round2_seed42/prediction_h1_manifest.json) |
 | 3 | 细胞级熵平衡重加权、组成与表达的已知真值分析 | [熵平衡评分](round3_seed42/round3_scores.csv) · [已知真值分析评分](round3_seed42/oracle_scores.csv) · [复现命令](#第三轮与上限分解) |
-| 4 | 方向回归与测序深度对齐 | [方向回归脚本](round4_direction.py) · [后续对照与方向分数](round5_seed42/README.md) |
+| 4 | 方向回归与测序深度对齐 | [方向回归脚本](round4_direction.py) · [评分表](round4_seed42/) · [后续对照与方向分数](round5_seed42/README.md) |
 | 5 | 同平台 E14.5 心脏细胞核作为发育参照 | [说明](round5_seed42/README.md) · [评分表](round5_seed42/scores/) |
 | 6 | E10.5 心脏文库作为基底、校正 E14.5 参照 | [说明](round6_seed42/README.md) · [评分表](round6_seed42/scores/) · [运行日志](round6_seed42/logs/) |
 | 7 | 比较 E14.5 重采样比例与不同表达位移 | [说明](round7_seed42/README.md) · [评分表](round7_seed42/scores/) · [运行日志](round7_seed42/logs/) |
