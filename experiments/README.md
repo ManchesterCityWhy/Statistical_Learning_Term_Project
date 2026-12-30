@@ -16,7 +16,7 @@
 
 ## 第一轮（2026-11-24）
 
-[逐次实验评分与运行归档](archive/2026-11-24/README.md) · [中期报告公开版](../reports/T1_中期报告_公开版.pdf)
+[逐次实验评分与运行归档](archive/2026-11-24/README.md) · [中期报告公开版](../reports/midterm/T1_中期报告_公开版.pdf)
 
 每轮用同一组参考细胞和同一组 E10.5 评价细胞比较候选，抽样种子为 0、31、101。生成开发预测时，竞赛数据的拟合阶段限于 E8.5 和 E9.5，E10.5 用于开发评价和候选选择。不同抽样种子复用同一阶段的数据，不能视为独立胚胎。
 
@@ -64,7 +64,7 @@ data/external/GSE150817/perinatal_heart.h5ad
 
 重跑另外两轮内部对照时，将 `t1_competitive_verify.json` 分别复制到两个新配置，将 `seeds` 改为 `[31]` 或 `[101]`，将 `evaluation_seed` 改为相同的值，指定各自的输出目录。
 
-当前两种主要候选的 E12.5 文件均由种子 0 生成。下面的命令会重建文件并执行本地格式检查。
+第一轮两种主要候选的 E12.5 文件均由种子 0 生成。下面的命令会重建文件并执行本地格式检查。
 
 ```bash
 .venv/bin/python -m experiments.bulk_trend export --candidate bulk_type_075 --seeds 0 --output predictions/e125_competitive_bulk
@@ -83,7 +83,7 @@ data/external/GSE150817/perinatal_heart.h5ad
 python -m pytest tests/test_round3.py -q
 python -m experiments.oracle_decomposition --with-confirmation   # 输出 runs/oracle_decomposition_seed42/
 python -m experiments.round3_balance benchmark                   # 输出 runs/round3_balance_seed42/
-python -m experiments.round3_balance export --config-name <选模集第一名> --h 1
+python -m experiments.round3_balance export --config-name s5_ess0.15_b3 --h 1
 ```
 
 - `oracle_decomposition` 的每个条件都使用 E10.5 真值（取自不参与任何评价的细胞），只回答“如果知道真实组成或真实表达变化，最多能得多少分”，**不得作为预测提交**。

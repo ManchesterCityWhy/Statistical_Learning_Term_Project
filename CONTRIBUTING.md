@@ -18,7 +18,7 @@ git switch -c docs/revise-proposal
 
 ```sh
 git status
-git add t1_proposal_latex/main.tex 统计学习开题报告_T1_讨论稿.pdf
+git add reports/proposal/main.tex reports/proposal/T1_开题报告.pdf
 git commit -m "docs: revise T1 proposal"
 git push -u origin HEAD
 ```
@@ -27,7 +27,7 @@ git push -u origin HEAD
 
 ## 报告与实验约定
 
-- 以 LaTeX 源码为编辑入口；提交报告改动时同时更新根目录 PDF，并检查中文、公式、页数和参考文献。编译方法见首页。
+- 以 LaTeX 源码为编辑入口；提交报告改动时同时更新同目录 PDF，并检查中文、公式、页数和参考文献。编译方法见首页。
 - 使用 GitHub Issues 记录待办、负责人和讨论结论。四人的具体分工由小组讨论后补充。
 - 实验代码应附运行方法与依赖说明，记录数据版本、参数、随机种子及评价结果。未运行的方案和已验证的结果要清楚区分。
 - 不上传原始竞赛数据、访问令牌、密码、本地环境文件、模型权重和大批预测结果。需要共享时，在文档中记录合规的获取方式与文件校验值。

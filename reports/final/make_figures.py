@@ -28,7 +28,7 @@ LABELS = {"de_score": "DES 差异基因", "de_direction": "DCS 变化方向", "m
 COLORS = {"de_score": "#2a78d6", "de_direction": "#eb6834", "mmd_u": "#1baf7a", "variogram": "#eda100"}
 INK, INK2, MUTED, GRID = "#0b0b0b", "#52514e", "#8a8984", "#e4e3df"
 
-font_dir = ROOT / "t1_proposal_latex" / "fonts"
+font_dir = ROOT / "reports" / "proposal" / "fonts"
 regular_font = font_dir / "NotoSerifSC-Regular.otf"
 font_manager.fontManager.addfont(regular_font)
 font_manager.fontManager.addfont(font_dir / "NotoSerifSC-Bold.otf")

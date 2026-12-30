@@ -42,7 +42,7 @@ htmlcov/
 *.run.xml
 *.bbl
 *.blg
-/t1_proposal_latex/main.pdf
+/reports/proposal/main.pdf
 
 # Downloaded data, model weights and generated experiment outputs
 /data/

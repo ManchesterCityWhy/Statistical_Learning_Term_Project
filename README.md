@@ -10,6 +10,14 @@
 
 课堂汇报已完成。期末报告的成员贡献和第二次竞赛提交回执待补。
 
+## 课程资料
+
+- [课程大作业说明](docs/课程大作业说明.txt)
+- [开题报告 PDF](reports/proposal/T1_开题报告.pdf) · [LaTeX 源码](reports/proposal/main.tex)
+- [中期报告完整稿 PDF](reports/midterm/T1_中期报告.pdf) · [LaTeX 源码](reports/midterm/T1_中期报告.tex)
+- [中期报告公开版 PDF](reports/midterm/T1_中期报告_公开版.pdf) · [LaTeX 源码](reports/midterm/T1_中期报告_公开版.tex)
+- [仓库协作说明](CONTRIBUTING.md)
+
 ## 官方测试成绩
 
 | 提交 | 方法 | 总分 | DES | DCS | MMD | CSS |
@@ -23,11 +31,20 @@
 
 ## 代码与复现
 
+| 目录 | 内容 |
+| --- | --- |
+| [reports](reports/) | 开题、中期、课堂汇报、期末报告及提交复盘 |
+| [experiments](experiments/) | 九轮实验脚本、评分表和运行记录 |
+| [t1_pipeline](t1_pipeline/) | 数据读取、建模、评价与提交文件检查 |
+| [configs](configs/) · [tests](tests/) | 实验配置和自动化测试 |
+
+本地的 `data/`、`specs/`、`runs/`、`predictions/` 分别保存原始数据、官方规格、运行结果和预测矩阵。
+
 - [环境、数据和命令行](t1_pipeline/README.md) 包括依赖安装、官方基因清单同步、本地评价及预测格式检查。
 - [实验索引](experiments/README.md) 按轮列出方法代码、评分表、运行记录和导出清单。
 - [第一次提交清单](experiments/round2_seed42/prediction_h1_manifest.json)与[第二次提交清单](experiments/round9_seed42/manifest.json)记录配置、校验值及格式检查。清单中的 `not_submitted` 描述文件生成时的状态，正式成绩以上表和复盘为准。
 
-安装运行依赖后，在仓库根目录执行 `python -m pytest -q` 可运行测试。三个报告图已随仓库保存。需要重绘时，在同一环境安装 Matplotlib 后运行 `python reports/final/make_figures.py`。
+安装运行依赖后，在仓库根目录执行 `python -m pytest -q` 可运行测试。三个报告图已随仓库保存。需要重绘时，运行 `python -m pip install -r t1_pipeline/requirements.txt matplotlib==3.11.2` 后运行 `python reports/final/make_figures.py`。
 
 用 XeLaTeX 编译期末报告，确保保留仓库自带的中文字体。
 
@@ -37,18 +54,10 @@ xelatex -interaction=nonstopmode -halt-on-error T1_最终报告.tex
 xelatex -interaction=nonstopmode -halt-on-error T1_最终报告.tex
 ```
 
-使用 Tectonic 也可在同一目录运行 `tectonic T1_最终报告.tex`。开题报告的编译步骤见[字体与编译说明](t1_proposal_latex/README.md)。
-
-## 课程资料
-
-- [课程大作业说明](课程大作业说明.txt)
-- [开题报告 PDF](统计学习开题报告_T1_讨论稿.pdf) · [LaTeX 源码](t1_proposal_latex/main.tex)
-- [中期报告完整稿 PDF](reports/T1_中期报告.pdf) · [LaTeX 源码](reports/T1_中期报告.tex)
-- [中期报告公开版 PDF](reports/T1_中期报告_公开版.pdf) · [LaTeX 源码](reports/T1_中期报告_公开版.tex)
-- [仓库协作说明](CONTRIBUTING.md)
+使用 Tectonic 也可在同一目录运行 `tectonic T1_最终报告.tex`。开题报告的编译步骤见[字体与编译说明](reports/proposal/README.md)。
 
 ## 数据来源与使用
 
 竞赛数据由 UC San Diego 的 Qingquan Zhang 和 Neil Chi 团队生成，由 Virtual Embryo Challenge 提供。竞赛原始矩阵、逐细胞来源索引及预测矩阵保存在各自的授权环境中。下载与使用要求见[官方数据说明](https://virtualembryo.ai/challenge/data)和[竞赛规则](https://virtualembryo.ai/challenge/rules)。
 
-中文字体 Noto Serif SC 采用 [SIL Open Font License 1.1](t1_proposal_latex/fonts/LICENSE.txt)。课程材料、竞赛数据和字体各自适用相应条款。
+中文字体 Noto Serif SC 采用 [SIL Open Font License 1.1](reports/proposal/fonts/LICENSE.txt)。课程材料、竞赛数据和字体各自适用相应条款。
