@@ -1,0 +1,43 @@
+统计学习期末项目 · Virtual Embryo Challenge T1
+代码与实验记录
+https://github.com/ManchesterCityWhy/Statistical_Learning_Term_Project/tree/6989ea004b1d1c4018999368430505c1f8170b82
+
+一、从归档评分表复核结果
+以下命令适用于 macOS / Linux，使用 Python 3.12 和 Git。所有实验命令从克隆后的仓库根目录执行。
+
+git clone https://github.com/ManchesterCityWhy/Statistical_Learning_Term_Project.git
+cd Statistical_Learning_Term_Project
+git checkout --detach 6989ea004b1d1c4018999368430505c1f8170b82
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r t1_pipeline/requirements.txt matplotlib==3.11.2
+python -m pip check
+python -m pytest tests -q
+python reports/final/make_figures.py
+
+此部分使用归档评分表和合成测试数据。预期 16 项测试通过，三张图输出到 reports/final/figures/。第二轮配置 deconv3_mix1_bulk3 的选模与复核分分别为 60.50、59.79。第三轮对照见 experiments/round3_seed42/round3_scores.csv 和 oracle_scores.csv，按 split 区分选模集与复核集。
+
+二、从原始数据重跑
+官方数据与授权入口 https://virtualembryo.ai/challenge/data
+将 E8.5_RNA.h5ad、E9.5_RNA.h5ad 和获准使用的 E10.5_RNA.h5ad 放入 data/T1/。使用官方 log1p 矩阵，按官方基因顺序对齐。运行以下命令同步清单并检查输入。
+
+python -m t1_pipeline sync-specs
+python -m t1_pipeline doctor
+python -m t1_pipeline inspect
+
+第一轮按 t1_pipeline/README.md 和 experiments/README.md 的开发验证及复现章节执行。外部 bulk 数据使用 GEO GSE223237 的 6 个指定样本和 GSM6211349 的基因注释，具体文件名见 experiments/README.md。仅单细胞输运对照另需 CELLxGENE 数据。
+
+第二轮建议单独新建虚拟环境，使用 experiments/round2_seed42/requirements.txt。按该目录 README.md 的“复现顺序”依次运行搜索、复核、审计与导出。随机种子 42。运行目录需要使用新路径，避免与已有输出冲突。
+
+第三轮沿用第二轮划分，执行
+python -m experiments.round3_balance benchmark
+python -m experiments.oracle_decomposition --with-confirmation
+后者使用 E10.5 已知信息作事后分析，结果仅用于报告第 5.5 节。
+
+第四至九轮的脚本、参数和日志见 experiments/README.md 的索引。第五轮起涉及的外部心脏细胞核样本来自 https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM8394736
+将以下两份文件置于 data/external/GSE272154/，质控步骤在 experiments/round5_anchor.py 中。
+GSM8394736_Wildtype_raw_feature_bc_matrix.h5
+GSM8394736_Wildtype_per_barcode_metrics.csv.gz
+
+三、核对竞赛结果
+两次预测的配置及文件校验值见 experiments/round2_seed42/prediction_h1_manifest.json 和 experiments/round9_seed42/manifest.json。E12.5 真值由主办方保留，70.62 和 73.37 为团队记录的提交得分。第二次方案使用首次得分反馈的经过及其局限见报告第 5.7 节和 reports/final/T1_第二次提交复盘.md。

@@ -1,0 +1,207 @@
+% !TeX program = xelatex
+\documentclass[UTF8,zihao=-4,fontset=fandol,a4paper]{ctexart}
+\usepackage[a4paper,margin=2.15cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,xcolor,fancyhdr}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{142A38}
+\definecolor{teal}{HTML}{00766D}
+\hypersetup{pdftitle={胚胎发育时间外推：T1 中期报告}}
+\setlength{\headheight}{16pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1.5em}
+\linespread{1.20}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 2026 秋季《统计学习》}
+\fancyhead[R]{\small Virtual Embryo Challenge T1}
+\fancyfoot[R]{\small \thepage\ / 7}
+\renewcommand{\headrulewidth}{0.35pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\topic}[2]{\par\noindent{\small\color{teal}\bfseries #1}\par\vspace{3pt}\noindent{\zihao{3}\bfseries\color{ink}#2}\par\vspace{8pt}}
+\newcommand{\tnote}[1]{\par\smallskip{\small #1}\par}
+\renewcommand{\arraystretch}{1.35}
+\begin{document}
+\topic{中期报告 \quad 2026 年 11 月 19 日}{胚胎发育中的细胞表达分布外推}
+\noindent 高景行 \quad 王恒毅 \quad 李凯瑞 \quad 崔帅达
+
+\section*{摘要}
+我们用 E8.5 和 E9.5 的小鼠单细胞 RNA 数据拟合模型，在 E10.5 上比较细胞表达分布的外推结果。E8.5 和 E9.5 共有 11 个同名细胞标签，同名子集内的组成总变差距离为 0.297。强度为 0.5 的一步比例外推把 NCC 的预测比例降到了零。表达预测中，PCA10 在三个随机种子下的 RMSE 和分布距离都低于复制 E9.5 的基线。强度取 0.5 的 PCA10 将平均 RMSE 从 0.06591 降至 0.06499。PCA10 预测矩阵的非零率约为 41.62\%，高于 E10.5 的 9.13\%。
+
+\section*{研究问题}
+每个发育阶段测到的是一组不同的细胞，实验以各阶段的表达分布为比较对象。我们想知道，只观察 E8.5 和 E9.5，用这两天之间的均值差推算一天后的变化，能比直接沿用 E9.5 好多少。我们比较了收缩、PCA 降维，以及按细胞类型调整表达和比例的方法。数万细胞让阶段均值估计更稳定，变化率仍来自 E8.5 到 E9.5 这一次过渡。
+
+\section*{数据及阶段划分}
+\noindent\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\toprule
+阶段 & 角色 & 使用方式 \\
+\midrule
+E8.5、E9.5 & 训练 & 用公开汇总比较细胞组成，用原始表达矩阵拟合模型。\\
+E10.5 & 开发验证 & 用 P3 发布的实测表达评价各模型的一步预测。\\
+E12.5 & 隐藏测试 & 最终模型提交两天外推结果，由官方评分。\\
+\bottomrule
+\end{tabularx}
+
+三个阶段都以心脏为中心取样，表达矩阵按同一份 32,285 基因的清单对齐。E10.5 验证集有 24,979 个细胞。数据由加州大学圣迭戈分校 Neil Chi 博士团队生成，由 Virtual Embryo Challenge 发布 [1–3]。
+
+\newpage
+\topic{01 \quad 数据探索}{E8.5 和 E9.5 的细胞组成}
+官方汇总的细胞比例保留到小数点后三位 [1]。计算总变差距离前，我们把各阶段的比例分别归一化到总和为 1。
+
+\noindent\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+公开汇总 & E8.5 & E9.5\\
+\midrule
+细胞数 & 16,787 & 17,057 \\
+原始标签数 & 18 & 21 \\
+11 个同名标签的细胞占比 & 66.56\% & 51.95\% \\
+\bottomrule
+\end{tabularx}
+
+两阶段共有 28 个不同标签，其中 11 个完全同名。集合 Jaccard 系数为 $11/28=0.393$。对标签并集，未出现的标签按零处理，计算总变差距离
+\[
+\mathrm{TV}(p,q)=\frac12\sum_c |p_c-q_c| .
+\]
+按全部标签算，距离为 0.595。在 11 个同名标签内重新归一化，距离为 0.297。两个数对应的细胞范围不同。下表列出同名标签中变化最大的四类，并单列了后文讨论的 NCC。
+
+\noindent\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+代表性同名标签 & E8.5 (\%) & E9.5 (\%) & 变化（百分点）\\
+\midrule
+Foregut & 14.327 & 5.106 & $-9.221$\\
+pSHF & 13.058 & 6.508 & $-6.550$\\
+SV-CM & 1.847 & 7.463 & $+5.616$\\
+OFT/RV-CM & 7.005 & 10.729 & $+3.724$\\
+NCC & 1.710 & 0.276 & $-1.434$\\
+\bottomrule
+\end{tabularx}
+\tnote{各比例以该阶段全部细胞为分母。数据来源见 [1]。}
+
+\section*{取样与细胞注释}
+各阶段取到的心脏周边组织不同，注释标签也没有统一 [1]。例如，Neural Tube 在 E8.5 占约 4.6\%，在 E9.5 的公开表里没有单列。这个差异可能来自取样或注释。下文直接按名称匹配标签，跨阶段的细胞类型对应关系还需要借助标记基因核对。
+
+\newpage
+\topic{02 \quad 初步分析}{细胞比例的线性外推}
+我们用 E8.5 和 E9.5 的组成检验开题时提出的比例更新方法。每个保留的同名标签在两阶段都至少有 30 个细胞，共 11 个。用 $\pi_a,\pi_b$ 表示这 11 类内部的比例，用 $h=(t_\star-t_b)/(t_b-t_a)$ 表示外推步长：
+\[
+u_c=\pi_{b,c}+\beta h(\pi_{b,c}-\pi_{a,c}),
+\qquad
+\hat{\pi}_c=\frac{\max(0,u_c)}{\sum_j\max(0,u_j)} .
+\]
+以 E9.5 中这 11 类的合计份额乘回 $\hat{\pi}$，得到它们在全部细胞中的预测比例。其他标签沿用 E9.5 的比例。表中列出 $u_c\le 0$ 的标签，并用相对 E9.5 的总变差距离表示整组比例改动了多少。
+
+\noindent\begin{tabularx}{\linewidth}{@{}cc r Y@{}}
+\toprule
+$h$ & $\beta$ & 相对 E9.5 的 TV & 截为零的标签 \\
+\midrule
+1 & 0 & 0.000 & 无 \\
+1 & 0.5 & 0.075 & NCC \\
+1 & 1 & 0.138 & Foregut、NCC、Surface Ectoderm \\
+2 & 0 & 0.000 & 无 \\
+2 & 0.5 & 0.138 & Foregut、NCC、Surface Ectoderm \\
+2 & 1 & 0.186 & Foregut、NCC、Surface Ectoderm、pSHF \\
+\bottomrule
+\end{tabularx}
+\tnote{表中 $h=2$ 将 E8.5 到 E9.5 的变化加倍，用于观察步长的影响。E12.5 实验计划用 E9.5 和 E10.5 重新估计变化率。}
+
+\section*{NCC 的比例最先降到零}
+在这 11 类里，NCC 的占比从 2.57\% 降到 0.53\%。沿下降趋势再走半步（$h\beta=0.5$），算出的比例约为 $-0.49\%$，截断后变为零。截去负值还会改变归一化的分母，其他类别的比例也跟着变动。
+
+在 E10.5 的消融实验中，我们比较了沿用 E9.5 比例（$\beta=0$）和更新比例（$\beta=0.5$）的结果。
+
+\newpage
+\topic{03 \quad 方法}{均值平移与 PCA 收缩}
+从 E9.5 抽取细胞 $x_i(t_b)$，用两训练阶段的均值差 $\Delta=\bar{x}_b-\bar{x}_a$ 估计表达变化方向。用 PCA 时，先将这个方向投影，再把它加到抽中的细胞上：
+\[
+\widehat{x}_i(t_\star)=
+\left[x_i(t_b)+\alpha h\,P_d\Delta\right]_+,\qquad P_d=V_d V_d^\top .
+\]
+$V_d$ 由两份训练矩阵拟合。PCA 只作用于均值差，预测仍以抽中细胞的完整表达向量为起点。全空间方法取 $P_d=I$。两种方法共用收缩强度和抽到的细胞，便于比较投影的影响。
+
+\noindent\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+比较项 & 操作与检验目的 \\
+\midrule
+\texttt{copy\_last} & 从 E9.5 抽样，直接使用抽到的表达向量。\\
+\texttt{pseudobulk\_shift} & 按同名群体的均值差平移。E8.5 没有对应标签的细胞沿用 E9.5 表达 [4]。\\
+全空间与 PCA 收缩 & 两者都比较 $\alpha=0.5,1$。PCA 取 $d=10,30,50$。$\alpha=0$ 对应复制 E9.5。\\
+分层消融 & 在 11 个同名群体上比较复制、仅调整表达、仅调整比例和同时调整两者。调整表达取 $d=30,\alpha=0.5$，调整比例取 $\beta=0.5$。\\
+\bottomrule
+\end{tabularx}
+
+\section*{拟合与抽样}
+基因按官方清单对齐，表达采用发布文件的对数归一化值。用两阶段的全部细胞估计均值差，各抽至多 2,500 个细胞拟合 PCA。每种方法生成 1,000 个预测细胞，随机种子取 7、19、42。
+
+对分布距离的比较统一采用训练集的前 50 个主成分。每个随机种子抽取 1,000 个 E10.5 细胞，用两两平方距离的中位数设定 MMD$^2$ 的核带宽。各方法共用这批目标细胞和核带宽。
+
+\newpage
+\topic{04 \quad 预测分布}{表达矩阵的非零比例}
+E8.5 和 E9.5 的矩阵形状分别为 $16{,}787\times32{,}285$ 和 $17{,}057\times32{,}285$，非零元素分别占 12.07\% 和 12.22\%。下表列出各方法的截断比例和预测非零率，取三个随机种子的平均值。
+
+\noindent\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+方法（有收缩者取 $\alpha$ 或 $\beta=0.5$） & 截为零的负值比例 & 预测非零比例 \\
+\midrule
+\texttt{copy\_last} & 0.00\% & 12.19\% \\
+\texttt{pseudobulk\_shift} & 15.25\% & 27.20\% \\
+全基因空间收缩 & 36.34\% & 49.65\% \\
+PCA30 收缩 & 31.92\% & 44.65\% \\
+分层：仅表达 & 17.50\% & 29.17\% \\
+分层：仅比例 & 0.00\% & 12.23\% \\
+分层：表达与比例 & 17.63\% & 29.04\% \\
+\bottomrule
+\end{tabularx}
+\tnote{分母为细胞数乘基因数。截断统计只计预测矩阵中小于零的元素。}
+
+\section*{PCA 保留了什么}
+前 10、30、50 个主成分分别解释了训练细胞变异的 15.56\%、19.80\% 和 21.66\%。用这三个维数投影，分别保留了两阶段均值差平方范数的 49.53\%、95.83\% 和 96.43\%。换句话说，前 30 个主成分解释了约五分之一的细胞间变异，却保留了大部分阶段均值差。
+
+\section*{非零比例为何升高}
+同一组细胞的某个基因加上相同的增量。正增量把其中原有的零值也变成了正值。E10.5 实测非零率为 9.13\%，比复制基线的 12.19\% 还低。全空间收缩却将非零率推到了 49.65\%，PCA30 收缩也达到了 44.65\%。仅调整细胞比例的非零率仍接近复制基线。
+
+\newpage
+\topic{05 \quad E10.5 开发验证}{各方法的一步预测结果}
+我们在 E10.5 上比较了 12 种外推方案和复制 E9.5 的基线。RMSE 衡量各基因预测均值与 E10.5 实测均值的误差。变化余弦衡量预测和实测的变化方向有多接近，两者都以 E9.5 的全阶段均值为起点。MMD$^2$ 用来比较预测与实测的整体分布。
+
+\noindent\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+代表方法 & RMSE $\downarrow$ & 变化余弦 $\uparrow$ & MMD$^2$ $\downarrow$ \\
+\midrule
+复制 E9.5 & 0.06591 & $-0.0300$ & 0.08008 \\
+按细胞类型平移 & 0.06640 & 0.0628 & 0.07823 \\
+全空间收缩，$\alpha=0.5$ & 0.06637 & 0.0383 & 0.07984 \\
+PCA10，$\alpha=0.5$ & \textbf{0.06499} & 0.1112 & 0.07614 \\
+PCA10，$\alpha=1$ & 0.06528 & \textbf{0.1426} & \textbf{0.07548} \\
+PCA30，$\alpha=0.5$ & 0.06633 & 0.0370 & 0.07984 \\
+分层：仅表达 & 0.06558 & 0.0478 & 0.07780 \\
+分层：仅比例 & 0.06653 & $-0.0626$ & 0.08139 \\
+分层：表达与比例 & 0.06622 & 0.0173 & 0.07903 \\
+\bottomrule
+\end{tabularx}
+\tnote{表中数值为三个随机种子的平均值，箭头标出指标的改善方向。13 种方案的完整记录见实验目录。}
+
+\section*{维数和外推强度}
+三个种子下，PCA10 的两档强度都降低了复制基线的 RMSE 和 MMD$^2$。$\alpha=0.5$ 的平均 RMSE 最低，比复制基线低约 1.4\%。$\alpha=1$ 的 MMD$^2$ 最低，比复制基线低约 5.8\%，变化余弦也最高。同样取 $\alpha=0.5$，PCA30 保留了更多训练阶段的均值差，但在 E10.5 上的 RMSE 高于 PCA10。三个种子反映的是重新抽取细胞带来的波动。
+
+\section*{分开看表达和比例}
+只调整表达，三项指标都优于复制基线。在这个方案上再更新一次细胞比例，RMSE 和 MMD$^2$ 都升高，变化余弦也下降。按 E8.5 到 E9.5 的趋势线性调整比例，对这次一步预测没有帮助。
+
+\newpage
+\topic{06 \quad 后续工作}{从 E10.5 预测 E12.5}
+下一轮实验先处理预测矩阵偏密的问题。在 E10.5 上比较原来的平移模型和保留零值的方案，同时记录每个细胞检测到的基因数和正值的大小。PCA10 的两档强度都保留在比较中，分别看均值误差、分布距离和非零率。
+
+模型选定后，用 E9.5 和 E10.5 重拟合，取 $h=2$ 预测 E12.5。当前 E10.5 的结果只覆盖一天的外推。两天外推的表现由隐藏测试评估，竞赛提交截止日为 12 月 2 日 [2]。
+
+\section*{官方评分}
+E12.5 的官方指标包括 DES（差异表达恢复，25\%）、DCS（变化方向，25\%）、MMD（状态分布，30\%）和 CSS（基因共变结构，20\%），综合分由官方校准 [5]。
+
+\section*{复现与 AI 辅助}
+运行命令见 \texttt{t1\_midterm/README.md}。原始矩阵、验证真值和预测留在本地。查阅资料、编写实验脚本和整理中期稿时使用了 Codex。
+
+\begingroup\small\setlength{\parskip}{0pt}\noindent
+[1] Virtual Embryo Challenge，\href{https://virtualembryo.ai/challenge/data}{Data} 与 \href{https://virtualembryo.ai/challenge/panels/t1_composition.json}{T1 released-stage composition}。\par\noindent
+[2] Virtual Embryo Challenge，\href{https://virtualembryo.ai/challenge/timeline}{Timeline}。\par\noindent
+[3] Virtual Embryo Challenge，\href{https://virtualembryo.ai/challenge/rules}{Rules}。\par\noindent
+[4] Virtual Embryo Challenge，\href{https://virtualembryo.ai/challenge/baselines}{Reference rows}。\par\noindent
+[5] Virtual Embryo Challenge，\href{https://virtualembryo.ai/challenge/evaluation?section=scoring\&task=1}{T1 Evaluation}。以上网页于 2026 年 11 月 16 日核对。
+\par\endgroup
+\end{document}
