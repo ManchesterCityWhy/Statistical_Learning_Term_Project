@@ -1,13 +1,13 @@
 统计学习期末项目 · Virtual Embryo Challenge T1
 代码与实验记录
-https://github.com/ManchesterCityWhy/Statistical_Learning_Term_Project/tree/6989ea004b1d1c4018999368430505c1f8170b82
+https://github.com/ManchesterCityWhy/Statistical_Learning_Term_Project/tree/0b613923886defb34303fd8c903a5b578f07f631
 
 一、从归档评分表复核结果
 以下命令适用于 macOS / Linux，使用 Python 3.12 和 Git。所有实验命令从克隆后的仓库根目录执行。
 
 git clone https://github.com/ManchesterCityWhy/Statistical_Learning_Term_Project.git
 cd Statistical_Learning_Term_Project
-git checkout --detach 6989ea004b1d1c4018999368430505c1f8170b82
+git checkout --detach 0b613923886defb34303fd8c903a5b578f07f631
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r t1_pipeline/requirements.txt matplotlib==3.11.2
